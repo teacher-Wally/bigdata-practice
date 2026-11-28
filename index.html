@@ -195,7 +195,10 @@
       border: 1px solid #e2e8f0;
       border-radius: 6px;
     }
-    .answer-box input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; width: 180px; }
+    .answer-inputs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .answer-field { display: flex; align-items: center; gap: 6px; }
+    .answer-field-label { font-size: 13px; font-weight: bold; color: #334155; white-space: nowrap; }
+    .answer-box input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; width: 170px; }
     .answer-box button {
       padding: 8px 12px;
       border: none;
@@ -455,9 +458,11 @@
 
         <div class="answer-box">
           <strong>답안 제출</strong><br><br>
-          <input id="answer" type="text" placeholder="정답 입력">
-          <button onclick="checkAnswer()">제출</button>
-          <button class="sub-btn" onclick="toggleSolution()">해설 보기</button>
+          <div id="answer-inputs" class="answer-inputs"></div>
+          <div>
+            <button onclick="checkAnswer()" style="margin-left:0;">제출</button>
+            <button class="sub-btn" onclick="toggleSolution()">해설 보기</button>
+          </div>
           <p id="result" style="margin: 10px 0 0 0; font-weight: bold;"></p>
           <div id="solution-box" style="display: none; margin-top: 12px;">
             <strong>예시 풀이:</strong>
@@ -559,6 +564,7 @@
       const summaryLink = document.getElementById("summary-lecture-link");
       summaryLink.textContent = LECTURE_CONFIG.summaryBtnText;
       summaryLink.href = LECTURE_CONFIG.url;
+
     }
 
     function initCategoryOptions() {
@@ -799,7 +805,7 @@ _buf.getvalue()
       document.getElementById("solution-code").textContent = p.solution;
       document.getElementById("code").value = progress.codes[key] ?? p.starter;
       document.getElementById("output").textContent = "실행 결과가 여기에 표시됩니다.";
-      document.getElementById("answer").value = "";
+      renderAnswerInputs(p);
       document.getElementById("result").textContent = progress.solved[key] ? "이미 정답을 맞힌 문제입니다!" : "";
       document.getElementById("solution-box").style.display = "none";
 
@@ -814,12 +820,65 @@ _buf.getvalue()
       return false;
     }
 
-    function checkAnswer() {
-      const userAnswer = document.getElementById("answer").value.trim();
-      const resultEl = document.getElementById("result");
-      const correctAnswer = problems[currentIndex].answer;
+    function renderAnswerInputs(p) {
+      const container = document.getElementById("answer-inputs");
+      container.innerHTML = "";
+      const fields = Array.isArray(p.fields) && p.fields.length > 0
+        ? p.fields
+        : [{ label: "", placeholder: "정답 입력" }];
 
-      const candidates = problems[currentIndex].answers || [correctAnswer];
+      fields.forEach((f, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "answer-field";
+        if (f.label) {
+          const lbl = document.createElement("label");
+          lbl.className = "answer-field-label";
+          lbl.textContent = f.label;
+          wrap.appendChild(lbl);
+        }
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "answer-input";
+        if (fields.length === 1) inp.id = "answer";
+        inp.dataset.fieldIdx = String(idx);
+        inp.placeholder = f.placeholder || "정답 입력";
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") checkAnswer();
+        });
+        wrap.appendChild(inp);
+        container.appendChild(wrap);
+      });
+    }
+
+    function checkAnswer() {
+      const p = problems[currentIndex];
+      const resultEl = document.getElementById("result");
+
+      if (Array.isArray(p.fields) && p.fields.length > 0) {
+        const inputs = Array.from(document.querySelectorAll("#answer-inputs .answer-input"));
+        if (inputs.some((inp) => inp.value.trim() === "")) {
+          resultEl.textContent = "모든 답안 칸을 입력해 주세요.";
+          return;
+        }
+        const allCorrect = p.fields.every((f, idx) => {
+          const userVal = inputs[idx] ? inputs[idx].value.trim() : "";
+          const candidates = f.answers || [f.answer];
+          return candidates.some((ans) => isAnswerMatch(userVal, ans));
+        });
+        if (allCorrect) {
+          resultEl.textContent = "정답입니다!";
+          progress.solved[getProblemKey(currentIndex)] = true;
+          saveProgress();
+          updateProgressUI();
+        } else {
+          resultEl.textContent = "다시 확인해 보세요.";
+        }
+        return;
+      }
+
+      const userAnswer = document.getElementById("answer").value.trim();
+      const correctAnswer = p.answer;
+      const candidates = p.answers || [correctAnswer];
       if (candidates.some((ans) => isAnswerMatch(userAnswer, ans))) {
         resultEl.textContent = "정답입니다!";
         progress.solved[getProblemKey(currentIndex)] = true;
