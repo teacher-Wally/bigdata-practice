@@ -289,7 +289,7 @@ print('statistic:', round(statistic, 4), 'p-value:', round(pvalue, 4))`
       num: "3유형 1-3번",
       fileLabel: "data/exam12_t3_01.csv",
       title: "[12회 기출 3유형 1-3] 독립표본 t-검정 95% 신뢰구간",
-      desc: "1-2에서 진행한 독립표본 t-test 후 모평균 차이(A - B)에 대한 95% 신뢰구간을 반올림하여 소수점 넷째자리까지 구하시오. (예: -7.5975 17.5975)",
+      desc: "1-2에서 진행한 독립표본 t-test 후 모평균 차이(A - B)에 대한 95% 신뢰구간의 하한과 상한을 반올림하여 소수점 넷째자리까지 각각 구하시오.",
       dataInfo: "- data/exam12_t3_01.csv (13행 2열: A, B)",
       setupPy: SETUP_T3_01,
       starter: `import pandas as pd
@@ -299,7 +299,10 @@ from scipy import stats
 df = pd.read_csv("data/exam12_t3_01.csv")
 `,
       answer: "-7.5975 17.5975",
-      answers: ["-7.5975 17.5975", "-7.5975, 17.5975", "[-7.5975, 17.5975]", "[-7.5975,17.5975]"],
+      fields: [
+        { label: "신뢰구간 하한", placeholder: "소수점 넷째 자리", answer: "-7.5975" },
+        { label: "신뢰구간 상한", placeholder: "소수점 넷째 자리", answer: "17.5975" }
+      ],
       solution: `import pandas as pd
 from scipy import stats
 

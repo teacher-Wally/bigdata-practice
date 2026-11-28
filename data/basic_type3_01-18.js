@@ -53,11 +53,15 @@ df = pd.read_csv("mtcars.csv")
       num: "01",
       fileLabel: "mtcars.csv",
       title: "[작업형 3유형] 단일표본 t검정 (양측검정)",
-      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 20과 같다고 할 수 있는지 검정하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 20과 같다고 할 수 있는지 검정하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: MTCARS_INFO,
       files: { "mtcars.csv": MTCARS_CSV },
       starter: MTCARS_STARTER,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.9328" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `${MTCARS_STARTER}
 # 1. 정규성 검정
 stat_s, p_s = stats.shapiro(df['mpg'])
@@ -75,11 +79,15 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "02",
       fileLabel: "mtcars.csv",
       title: "[작업형 3유형] 단일표본 t검정 (단측검정: 크다)",
-      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 17보다 크다고 할 수 있는지 검정하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 17보다 크다고 할 수 있는지 검정하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: MTCARS_INFO,
       files: { "mtcars.csv": MTCARS_CSV },
       starter: MTCARS_STARTER,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0034" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `${MTCARS_STARTER}
 # H0: mpg 평균 <= 17, H1: mpg 평균 > 17
 statistic, pvalue = stats.ttest_1samp(df['mpg'], popmean=17, alternative='greater')
@@ -93,11 +101,15 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "03",
       fileLabel: "mtcars.csv",
       title: "[작업형 3유형] 단일표본 t검정 (단측검정: 작다)",
-      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 17보다 작다고 할 수 있는지 검정하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "mtcars 데이터셋의 mpg열 데이터의 평균이 17보다 작다고 할 수 있는지 검정하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: MTCARS_INFO,
       files: { "mtcars.csv": MTCARS_CSV },
       starter: MTCARS_STARTER,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.9966" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `${MTCARS_STARTER}
 # H0: mpg 평균 >= 17, H1: mpg 평균 < 17
 statistic, pvalue = stats.ttest_1samp(df['mpg'], popmean=17, alternative='less')
@@ -111,7 +123,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "04",
       fileLabel: "data/t3_04.csv",
       title: "[작업형 3유형] 대응표본(쌍체) t검정 (양측검정)",
-      desc: "다음은 혈압약을 먹은 전,후의 혈압 데이터이다. 혈압약을 먹기 전, 후의 차이가 있는지 쌍체 t검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "다음은 혈압약을 먹은 전,후의 혈압 데이터이다. 혈압약을 먹기 전, 후의 차이가 있는지 쌍체 t검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_04.csv (13행 2열)<br>- before: 복용 전 혈압, after: 복용 후 혈압",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -126,6 +138,10 @@ import scipy.stats as stats
 df = pd.read_csv("data/t3_04.csv")
 `,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0086" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -147,7 +163,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "05",
       fileLabel: "data/t3_05.csv",
       title: "[작업형 3유형] 대응표본(쌍체) t검정 (단측검정: 감소)",
-      desc: "혈압약을 먹은 후 혈압이 감소했는지 확인하기 위해 쌍체 t검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "혈압약을 먹은 후 혈압이 감소했는지 확인하기 위해 쌍체 t검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_05.csv (13행 2열)<br>- before: 복용 전 혈압, after: 복용 후 혈압",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -162,6 +178,10 @@ import scipy.stats as stats
 df = pd.read_csv("data/t3_05.csv")
 `,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0043" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -179,7 +199,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "06",
       fileLabel: "data/t3_06.csv",
       title: "[작업형 3유형] 독립표본 t검정 (양측검정)",
-      desc: "A그룹과 B그룹 인원의 혈압 데이터에서 두 그룹의 혈압평균이 다르다고 할 수 있는지 독립표본 t검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "A그룹과 B그룹 인원의 혈압 데이터에서 두 그룹의 혈압평균이 다르다고 할 수 있는지 독립표본 t검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_06.csv (13행 2열)<br>- A: A그룹 혈압, B: B그룹 혈압",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -194,6 +214,10 @@ import scipy.stats as stats
 df = pd.read_csv("data/t3_06.csv")
 `,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.4207" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -216,7 +240,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "07",
       fileLabel: "data/t3_07.csv",
       title: "[작업형 3유형] 독립표본 t검정 (단측검정: 크다)",
-      desc: "A그룹의 혈압 평균이 B그룹보다 크다고 할 수 있는지 독립표본 t검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "A그룹의 혈압 평균이 B그룹보다 크다고 할 수 있는지 독립표본 t검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_07.csv (13행 2열)<br>- A: A그룹 혈압, B: B그룹 혈압",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -231,6 +255,10 @@ import scipy.stats as stats
 df = pd.read_csv("data/t3_07.csv")
 `,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.2104" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -248,7 +276,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "08",
       fileLabel: "data/t3_08.csv",
       title: "[작업형 3유형] 분산분석(ANOVA) - 그룹별 컬럼 형태",
-      desc: "A, B, C 세 그룹의 성적 평균이 같다고 할 수 있는지 ANOVA 분석을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "A, B, C 세 그룹의 성적 평균이 같다고 할 수 있는지 ANOVA 분석을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_08.csv (13행 3열)<br>- A, B, C: 각 그룹 인원의 성적",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -264,6 +292,10 @@ import scipy.stats as stats
 df = pd.read_csv("data/t3_08.csv")
 `,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0346" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -287,7 +319,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "09",
       fileLabel: "data/t3_09.csv",
       title: "[작업형 3유형] 분산분석(ANOVA) - Long 형태 데이터",
-      desc: "항목(A, B, C)과 성적(value) 컬럼으로 구성된 데이터에서 세 그룹의 평균이 같은지 ANOVA 분석을 실시하고, 검정통계량 F값을 소수점 넷째자리까지 구하시오.",
+      desc: "항목(A, B, C)과 성적(value) 컬럼으로 구성된 데이터에서 세 그룹의 평균이 같은지 ANOVA 분석을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_09.csv (39행 2열)<br>- 항목(A, B, C), value(성적)",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -303,8 +335,11 @@ import scipy.stats as stats
 
 df = pd.read_csv("data/t3_09.csv")
 `,
-      answer: "3.6971",
-      answers: ["3.6971", "기각"],
+      answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0346" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 import scipy.stats as stats
 
@@ -315,7 +350,8 @@ b = df[df['항목'] == 'B']['value']
 c = df[df['항목'] == 'C']['value']
 
 statistic, pvalue = stats.f_oneway(a, b, c)
-print(round(statistic, 4), round(pvalue, 4))`
+print(round(statistic, 4), round(pvalue, 4))
+print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
       id: "basic-t3-10",
@@ -324,7 +360,7 @@ print(round(statistic, 4), round(pvalue, 4))`
       num: "10",
       fileLabel: "data/t3_10.csv",
       title: "[작업형 3유형] 카이제곱 적합도 검정 (동일 비율)",
-      desc: "랜덤박스에서 100번 상품을 꺼낸 데이터(A, B, C, D)를 보고 상품이 동일한 비율로 들어있다고 할 수 있는지 검정하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "랜덤박스에서 100번 상품을 꺼낸 데이터(A, B, C, D)를 보고 상품이 동일한 비율로 들어있다고 할 수 있는지 검정하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_10.csv (1행 4열: A=30, B=20, C=15, D=35)",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -336,6 +372,10 @@ from scipy.stats import chisquare
 df = pd.read_csv("data/t3_10.csv")
 `,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.0186" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 from scipy.stats import chisquare
 
@@ -345,7 +385,7 @@ f_obs = df.iloc[0]
 f_exp = [25, 25, 25, 25]
 
 statistic, pvalue = chisquare(f_obs=f_obs, f_exp=f_exp)
-print('통계량:', statistic, 'p-value:', pvalue)
+print('통계량:', round(statistic, 4), 'p-value:', round(pvalue, 4))
 print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
@@ -355,7 +395,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "11",
       fileLabel: "data/t3_11.csv",
       title: "[작업형 3유형] 카이제곱 적합도 검정 (지정 비율)",
-      desc: "랜덤박스에서 150번 상품을 꺼낸 데이터를 보고 상품별로 A 30%, B 15%, C 55% 비율로 들어있다고 할 수 있는지 검정하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "랜덤박스에서 150번 상품을 꺼낸 데이터를 보고 상품별로 A 30%, B 15%, C 55% 비율로 들어있다고 할 수 있는지 검정하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_11.csv (1행 3열: A=50, B=25, C=75)",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -367,6 +407,10 @@ from scipy.stats import chisquare
 df = pd.read_csv("data/t3_11.csv")
 `,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.4688" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `import pandas as pd
 from scipy.stats import chisquare
 
@@ -376,7 +420,7 @@ f_obs = df.iloc[0]
 f_exp = [150 * 0.3, 150 * 0.15, 150 * 0.55]
 
 statistic, pvalue = chisquare(f_obs=f_obs, f_exp=f_exp)
-print('통계량:', statistic, 'p-value:', pvalue)
+print('통계량:', round(statistic, 4), 'p-value:', round(pvalue, 4))
 print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
@@ -386,7 +430,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "12",
       fileLabel: "data/t3_12.csv",
       title: "[작업형 3유형] 카이제곱 독립성 검정 (교차표)",
-      desc: "연령대(10대, 20대)에 따라 먹는 아이스크림(딸기, 초코, 바닐라)의 차이가 있는지 독립성 검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "연령대(10대, 20대)에 따라 먹는 아이스크림(딸기, 초코, 바닐라)의 차이가 있는지 독립성 검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_12.csv (2행 3열 교차표)<br>- 인덱스: 10대, 20대 / 컬럼: 딸기, 초코, 바닐라",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -400,13 +444,17 @@ from scipy.stats import chi2_contingency
 df = pd.read_csv("data/t3_12.csv", index_col=0)
 `,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.4256" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `import pandas as pd
 from scipy.stats import chi2_contingency
 
 df = pd.read_csv("data/t3_12.csv", index_col=0)
 
 statistic, pvalue, dof, expected = chi2_contingency(df)
-print('통계량:', statistic, 'p-value:', pvalue, '자유도:', dof)
+print('통계량:', round(statistic, 4), 'p-value:', round(pvalue, 4), '자유도:', dof)
 print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
@@ -416,7 +464,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "13",
       fileLabel: "data/t3_13.csv",
       title: "[작업형 3유형] 카이제곱 독립성 검정 (crosstab)",
-      desc: "아이스크림, 연령, 인원 컬럼으로 구성된 데이터에서 pd.crosstab을 이용해 교차표를 만든 뒤 독립성 검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "아이스크림, 연령, 인원 컬럼으로 구성된 데이터에서 pd.crosstab을 이용해 교차표를 만든 뒤 독립성 검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_13.csv (6행 3열: 아이스크림, 연령, 인원)",
       setupPy: `import os, pandas as pd
 os.makedirs("data", exist_ok=True)
@@ -432,6 +480,10 @@ from scipy.stats import chi2_contingency
 df = pd.read_csv("data/t3_13.csv")
 `,
       answer: "채택",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리", answer: "0.4256" },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "채택" }
+      ],
       solution: `import pandas as pd
 from scipy.stats import chi2_contingency
 
@@ -439,7 +491,7 @@ df = pd.read_csv("data/t3_13.csv")
 
 table = pd.crosstab(index=df['연령'], columns=df['아이스크림'], values=df['인원'], aggfunc='sum')
 statistic, pvalue, dof, expected = chi2_contingency(table)
-print('통계량:', statistic, 'p-value:', pvalue)
+print('통계량:', round(statistic, 4), 'p-value:', round(pvalue, 4))
 print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
@@ -449,7 +501,7 @@ print('채택' if pvalue >= 0.05 else '기각')`
       num: "14",
       fileLabel: "data/t3_14.csv",
       title: "[작업형 3유형] 타이타닉 성별과 생존여부 독립성 검정",
-      desc: "타이타닉 데이터에서 성별(sex)과 생존여부(survived) 변수 간 독립성 검정을 실시하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
+      desc: "타이타닉 데이터에서 성별(sex)과 생존여부(survived) 변수 간 독립성 검정을 실시하고, p-value(소수점 넷째 자리까지 반올림)와 귀무가설 검정 결과를 구하시오. (유의수준 5%, 결과는 '채택' 또는 '기각' 입력)",
       dataInfo: "- data/t3_14.csv (타이타닉 승객 데이터 891행)",
       files: { "_raw_titanic.csv": { url: TITANIC_URL } },
       setupPy: `import os, pandas as pd
@@ -462,6 +514,10 @@ from scipy.stats import chi2_contingency
 df = pd.read_csv("data/t3_14.csv")
 `,
       answer: "기각",
+      fields: [
+        { label: "p-value", placeholder: "소수점 넷째 자리 (예: 0.0000)", answer: "0.0000", answers: ["0.0000", "0.0", "0"] },
+        { label: "검정 결과", placeholder: "'채택' 또는 '기각'", answer: "기각" }
+      ],
       solution: `import pandas as pd
 from scipy.stats import chi2_contingency
 
@@ -469,7 +525,7 @@ df = pd.read_csv("data/t3_14.csv")
 
 table = pd.crosstab(df['sex'], df['survived'])
 statistic, pvalue, dof, expected = chi2_contingency(table)
-print('통계량:', statistic, 'p-value:', pvalue)
+print('통계량:', round(statistic, 4), 'p-value:', round(pvalue, 4))
 print('채택' if pvalue >= 0.05 else '기각')`
     },
     {
