@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="브라우저에서 바로 파이썬 코드를 실행하며 연습하는 빅데이터분석기사 실기 연습 플랫폼">
+  <title>빅분기 실기 연습장</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: "Malgun Gothic", sans-serif; background: #1e212b; overflow: hidden; }
+
+    /* 상단 헤더 */
+    .header {
+      height: 48px;
+      background: #282d3a;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid #171a23;
+      font-size: 14px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .badge-exam { color: #60a5fa; font-weight: bold; }
+    .header-center { display: flex; align-items: center; gap: 6px; }
+    .timer-pill {
+      background: #333949;
+      border: 1px solid #454d63;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    .header-btn {
+      background: #3b4254;
+      color: #e2e8f0;
+      border: 1px solid #4c556c;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .header-btn:hover { background: #4b546b; }
+    .header-btn.accent { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: bold; }
+    .header-right { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
+
+    /* 메인 3단 레이아웃 */
+    .main {
+      display: flex;
+      height: calc(100vh - 48px);
+      width: 100%;
+    }
+
+    /* 1. 왼쪽 사이드바 */
+    .sidebar {
+      width: 195px;
+      flex-shrink: 0;
+      background: #2b3140;
+      color: #cbd5e1;
+      padding: 12px 10px;
+      border-right: 1px solid #1a1d26;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .submit-pill {
+      background: #284b40;
+      color: #d1fae5;
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .category-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #454d63;
+      background: #1e212b;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 4px; }
+    .filter-btn {
+      background: #353c4e;
+      color: #cbd5e1;
+      border: none;
+      padding: 5px 0;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-btn.full { grid-column: span 2; }
+    .filter-btn.active { background: #4f6496; color: #fff; font-weight: bold; }
+    .problem-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #343b4c;
+      color: #e2e8f0;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .problem-item.active { background: #52648f; color: #fff; font-weight: bold; }
+    .status-tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; }
+    .status-tag.todo { background: #6b4248; color: #fecdd3; }
+    .status-tag.done { background: #2d6a4f; color: #d8f3dc; }
+
+    .sidebar-promo {
+      margin-top: auto;
+      background: #222734;
+      border: 1px solid #3b4459;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .promo-badge {
+      display: inline-block;
+      background: #334155;
+      color: #93c5fd;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .sidebar-promo a {
+      display: inline-block;
+      margin-top: 6px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .sidebar-promo a:hover { text-decoration: underline; }
+
+    /* 2. 가운데 문제지 패널 */
+    .problem-panel {
+      width: 42%;
+      min-width: 260px;
+      background: #ffffff;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .panel-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: bold;
+      color: #475569;
+    }
+    .problem-body { padding: 22px 24px; line-height: 1.65; }
+    .problem-body h2 { margin: 0 0 8px 0; font-size: 22px; }
+    .meta-type { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+    .data-box {
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      position: relative;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .data-box-title {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #64748b;
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 14px;
+      border-radius: 2px;
+    }
+    .answer-box {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .answer-box input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; width: 180px; }
+    .answer-box button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #3b82f6;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .answer-box button.sub-btn { background: #64748b; }
+    #solution-code { background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    .lecture-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .lecture-tip a { color: #1d4ed8; font-weight: bold; text-decoration: none; }
+    .lecture-tip a:hover { text-decoration: underline; }
+
+    /* 드래그 크기 조절 구분선 */
+    .resizer {
+      width: 6px;
+      background: #cbd5e1;
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .resizer:hover, .resizer.dragging { background: #3b82f6; }
+
+    /* 3. 오른쪽 다크 IDE 패널 */
+    .editor-panel {
+      flex: 1;
+      min-width: 280px;
+      background: #1e212b;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .editor-toolbar {
+      height: 44px;
+      background: #272c38;
+      border-bottom: 1px solid #171a23;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+    .editor-tabs { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .lang-badge {
+      background: #1e212b;
+      padding: 6px 12px;
+      border-radius: 4px 4px 0 0;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    .file-label { color: #94a3b8; font-size: 13px; }
+    .editor-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-init { background: #8da2fb; color: #1e293b; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-save { background: #475569; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    .btn-run { background: #5a8dee; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-run:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+    textarea#code {
+      flex: 1;
+      width: 100%;
+      background: #1e212b;
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .console-panel {
+      height: 36%;
+      background: #1a1d26;
+      border-top: 1px solid #333949;
+      display: flex;
+      flex-direction: column;
+    }
+    .console-tabs {
+      padding: 8px 16px;
+      border-bottom: 1px solid #2b3140;
+      font-size: 13px;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    pre#output {
+      margin: 0;
+      padding: 14px 16px;
+      flex: 1;
+      overflow-y: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    /* 결과 요약 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-card {
+      background: #ffffff;
+      color: #1e293b;
+      width: 90%;
+      max-width: 420px;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .modal-card h3 { margin: 0 0 12px 0; }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .modal-lecture-btn {
+      display: block;
+      margin-top: 14px;
+      padding: 10px;
+      text-align: center;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .modal-lecture-btn:hover { background: #dbeafe; }
+    .modal-close {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; height: auto; }
+      .header { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .main { flex-direction: column; height: auto; }
+      .sidebar, .problem-panel { width: 100% !important; }
+      .resizer { display: none; }
+      textarea#code { min-height: 240px; }
+      .console-panel { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <span class="badge-exam">시험</span>
+      <strong>빅데이터분석기사 실기 연습</strong>
+    </div>
+    <div class="header-center">
+      <span class="timer-pill" id="timer">03:00:00</span>
+      <button class="header-btn" onclick="startTimer()">시작</button>
+      <button class="header-btn" onclick="pauseTimer()">일시정지</button>
+      <button class="header-btn" onclick="resetTimer()">초기화</button>
+    </div>
+    <div class="header-right">
+      <span id="py-status">파이썬 엔진 불러오는 중...</span>
+      <button class="header-btn accent" onclick="openSummary()">결과 요약</button>
+      <button class="header-btn" onclick="resetProgress()">기록 초기화</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar" id="sidebar">
+      <div class="submit-pill" id="progress-text">✔ 제출 : 00/06</div>
+
+      <select class="category-select" id="category-select" onchange="setCategory(this.value)">
+        <option value="전체">전체 분류</option>
+      </select>
+
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('전체')" id="filter-전체">전체</button>
+        <button class="filter-btn" onclick="setFilter('1유형')" id="filter-1유형">1유형</button>
+        <button class="filter-btn" onclick="setFilter('2유형')" id="filter-2유형">2유형</button>
+        <button class="filter-btn" onclick="setFilter('3유형')" id="filter-3유형">3유형</button>
+        <button class="filter-btn full" onclick="setFilter('미제출')" id="filter-미제출">미제출만 보기</button>
+      </div>
+      <div id="problem-tabs" style="display: flex; flex-direction: column; gap: 6px;"></div>
+
+      <div class="sidebar-promo">
+        <span class="promo-badge">심화 학습</span>
+        <div id="sidebar-lecture-desc"></div>
+        <a id="sidebar-lecture-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </aside>
+
+    <section class="problem-panel" id="problem-panel">
+      <div class="panel-header">문제 정보</div>
+      <div class="problem-body">
+        <h2 id="problem-title"></h2>
+        <div class="meta-type" id="problem-meta"></div>
+        <p id="problem-desc"></p>
+
+        <div class="data-box">
+          <div class="data-box-title">제공 데이터</div>
+          <div id="problem-data-info"></div>
+        </div>
+
+        <div class="answer-box">
+          <strong>답안 제출</strong><br><br>
+          <input id="answer" type="text" placeholder="정답 입력">
+          <button onclick="checkAnswer()">제출</button>
+          <button class="sub-btn" onclick="toggleSolution()">해설 보기</button>
+          <p id="result" style="margin: 10px 0 0 0; font-weight: bold;"></p>
+          <div id="solution-box" style="display: none; margin-top: 12px;">
+            <strong>예시 풀이:</strong>
+            <pre id="solution-code"></pre>
+            <div class="lecture-tip">
+              <span>이 유형이 헷갈린다면? </span>
+              <a id="solution-lecture-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="resizer" id="resizer" title="드래그해서 창 크기 조절"></div>
+
+    <section class="editor-panel">
+      <div class="editor-toolbar">
+        <div class="editor-tabs">
+          <span class="lang-badge">Python3</span>
+          <span class="file-label" id="file-label">sample.csv</span>
+        </div>
+        <div class="editor-actions">
+          <button class="btn-init" onclick="loadStarterCode()">초기화</button>
+          <button class="btn-save" onclick="manualSave()">저장</button>
+          <button class="btn-run" id="run-btn" onclick="runPythonCode()" disabled>실행</button>
+        </div>
+      </div>
+
+      <textarea id="code" oninput="saveCode()" placeholder="여기에 파이썬 코드를 작성하세요."></textarea>
+
+      <div class="console-panel">
+        <div class="console-tabs">실행 결과</div>
+        <pre id="output">실행 결과가 여기에 표시됩니다.</pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="summary-modal" onclick="closeSummary(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>모의고사 풀이 요약</h3>
+      <div id="summary-content"></div>
+      <a class="modal-lecture-btn" id="summary-lecture-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <button class="modal-close" onclick="closeSummary()">닫기</button>
+    </div>
+  </div>
+
+  <!-- 나중에 문제가 많아지면 data/basic_type1.js 처럼 외부 파일로 분리해 여기에서 불러오면 됩니다 -->
+  <script>
+    const LECTURE_CONFIG = {
+      url: "https://metacodes.co.kr/edu/list/56v/?pg=1",
+      sidebarDesc: "실기 전 유형 핵심 문법을 한 번에 정리하고 싶다면",
+      sidebarLinkText: "메타코드 강의 보기 →",
+      summaryBtnText: "부족한 유형 보완하기 (메타코드 강의) →"
+    };
+
+    const STORAGE_KEY = "bigdata_practice_progress";
+
+    const problems = [
+      {
+        category: "기본 강의",
+        type: "1유형",
+        num: "01",
+        fileLabel: "sample.csv",
+        title: "[작업형 1유형] 부서별 평균 점수",
+        desc: "제공된 DataFrame(df)에서 부서(dept)가 'Sales'인 직원들의 점수(score) 평균을 정수로 구하시오.",
+        dataInfo: "- name: 직원 이름<br>- dept: 소속 부서 (Sales, Dev)<br>- score: 평가 점수",
+        files: {
+          "sample.csv": "name,dept,score\nKim,Sales,80\nLee,Dev,95\nPark,Sales,70\nChoi,Dev,85\nJung,Sales,90"
+        },
+        starter: "import pandas as pd\ndf = pd.read_csv('sample.csv')\n",
+        answer: "80",
+        solution: "import pandas as pd\ndf = pd.read_csv('sample.csv')\nmean_score = df[df['dept'] == 'Sales']['score'].mean()\nprint(int(mean_score))",
+        lectureText: "메타코드 1유형 데이터 전처리 강의에서 정리하기 →"
+      },
+      {
+        category: "기본 강의",
+        type: "1유형",
+        num: "02",
+        fileLabel: "sample.csv",
+        title: "[작업형 1유형] 조건에 맞는 인원 수",
+        desc: "제공된 DataFrame(df)에서 점수(score)가 85점 이상인 직원은 모두 몇 명인지 정수로 구하시오.",
+        dataInfo: "- name: 직원 이름<br>- dept: 소속 부서 (Sales, Dev)<br>- score: 평가 점수",
+        files: {
+          "sample.csv": "name,dept,score\nKim,Sales,80\nLee,Dev,95\nPark,Sales,70\nChoi,Dev,85\nJung,Sales,90"
+        },
+        starter: "import pandas as pd\ndf = pd.read_csv('sample.csv')\n",
+        answer: "3",
+        solution: "import pandas as pd\ndf = pd.read_csv('sample.csv')\nprint(len(df[df['score'] >= 85]))",
+        lectureText: "메타코드 1유형 조건 필터링 강의에서 정리하기 →"
+      },
+      {
+        category: "기본 강의",
+        type: "2유형",
+        num: "03",
+        fileLabel: "iris_df",
+        title: "[작업형 2유형] 데이터 분할 및 분류 학습",
+        desc: "DataFrame(df)에서 target을 제외한 입력 변수(X)와 target(y)을 test_size=0.2, random_state=42로 분할했을 때 검증용 데이터(X_test)의 행 개수를 구하시오.",
+        dataInfo: "- 붓꽃(Iris) 데이터셋 DataFrame<br>- 입력 변수 4개 + 종속 변수(target)",
+        starter: "import pandas as pd\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\ndf = load_iris(as_frame=True).frame\n",
+        answer: "30",
+        solution: "import pandas as pd\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\n\ndf = load_iris(as_frame=True).frame\nX = df.drop(columns=['target'])\ny = df['target']\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = RandomForestClassifier(random_state=42)\nmodel.fit(X_train, y_train)\nprint('행 개수:', len(X_test))\nprint('정확도:', model.score(X_test, y_test))",
+        lectureText: "메타코드 2유형 머신러닝 파이프라인 강의 보기 →"
+      },
+      {
+        category: "기본 강의",
+        type: "2유형",
+        num: "04",
+        fileLabel: "cancer_df",
+        title: "[작업형 2유형] 데이터 특성 개수 확인",
+        desc: "유방암 데이터 DataFrame(df)에서 입력 변수 컬럼(특성) 개수를 정수로 구하시오.",
+        dataInfo: "- 유방암(Breast Cancer) 데이터셋 입력 변수 DataFrame",
+        starter: "import pandas as pd\nfrom sklearn.datasets import load_breast_cancer\n\ndf = load_breast_cancer(as_frame=True).data\n",
+        answer: "30",
+        solution: "import pandas as pd\nfrom sklearn.datasets import load_breast_cancer\n\ndf = load_breast_cancer(as_frame=True).data\nprint(df.shape[1])",
+        lectureText: "메타코드 2유형 데이터 구조 파악 강의 보기 →"
+      },
+      {
+        category: "기본 강의",
+        type: "3유형",
+        num: "05",
+        fileLabel: "p3_weight.csv",
+        title: "[작업형 3유형] 단일표본 t-검정",
+        desc: "DataFrame(df)의 'weight' 컬럼 모평균이 10과 같은지 scipy.stats.ttest_1samp로 검정하고, 유의수준 0.05 기준으로 '채택'과 '기각' 중 결과를 입력하시오.",
+        dataInfo: "- weight: 표본 측정값",
+        files: {
+          "p3_weight.csv": "weight\n10\n12\n9\n11\n13"
+        },
+        starter: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_weight.csv')\n",
+        answer: "채택",
+        solution: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_weight.csv')\nstat, p_val = stats.ttest_1samp(df['weight'], 10)\nprint('p-value:', round(p_val, 4))\nprint('채택' if p_val >= 0.05 else '기각')",
+        lectureText: "메타코드 3유형 통계 검정 핵심 강의 보기 →"
+      },
+      {
+        category: "기본 강의",
+        type: "3유형",
+        num: "06",
+        fileLabel: "p3_study.csv",
+        title: "[작업형 3유형] 피어슨 상관계수",
+        desc: "DataFrame(df)의 'hours' 컬럼과 'score' 컬럼의 피어슨 상관계수를 scipy.stats.pearsonr로 구해 정수로 입력하시오.",
+        dataInfo: "- hours: 학습 시간<br>- score: 시험 점수",
+        files: {
+          "p3_study.csv": "hours,score\n10,12\n20,22\n30,32"
+        },
+        starter: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_study.csv')\n",
+        answer: "1",
+        solution: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_study.csv')\nr, p_val = stats.pearsonr(df['hours'], df['score'])\nprint(int(round(r)))",
+        lectureText: "메타코드 3유형 상관·회귀분석 강의 보기 →"
+      }
+    ];
+
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"codes":{},"solved":{}}');
+    let currentCategory = "전체";
+    let currentFilter = "전체";
+    let currentIndex = 0;
+    let pyodide = null;
+
+    let secondsLeft = 180 * 60;
+    let timerId = null;
+
+    function initLectureLinks() {
+      document.getElementById("sidebar-lecture-desc").textContent = LECTURE_CONFIG.sidebarDesc;
+      const sideLink = document.getElementById("sidebar-lecture-link");
+      sideLink.textContent = LECTURE_CONFIG.sidebarLinkText;
+      sideLink.href = LECTURE_CONFIG.url;
+
+      const summaryLink = document.getElementById("summary-lecture-link");
+      summaryLink.textContent = LECTURE_CONFIG.summaryBtnText;
+      summaryLink.href = LECTURE_CONFIG.url;
+    }
+
+    function initCategoryOptions() {
+      const select = document.getElementById("category-select");
+      const categories = [...new Set(problems.map((p) => p.category).filter(Boolean))];
+      categories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    function saveCode() {
+      progress.codes[currentIndex] = document.getElementById("code").value;
+      saveProgress();
+    }
+
+    function manualSave() {
+      saveCode();
+      document.getElementById("output").textContent = "작성 중인 코드가 저장되었습니다.";
+    }
+
+    function loadStarterCode() {
+      document.getElementById("code").value = problems[currentIndex].starter;
+      saveCode();
+    }
+
+    function matchesFilter(p, i) {
+      const matchCat = currentCategory === "전체" || p.category === currentCategory;
+      if (!matchCat) return false;
+      if (currentFilter === "전체") return true;
+      if (currentFilter === "미제출") return !progress.solved[i];
+      return p.type === currentFilter;
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      const firstMatch = problems.findIndex((p, i) => matchesFilter(p, i));
+      if (firstMatch !== -1 && !matchesFilter(problems[currentIndex], currentIndex)) {
+        loadProblem(firstMatch);
+      } else {
+        updateProgressUI();
+      }
+    }
+
+    function setFilter(type) {
+      currentFilter = type;
+      ["전체", "1유형", "2유형", "3유형", "미제출"].forEach((t) => {
+        document.getElementById("filter-" + t).classList.toggle("active", t === type);
+      });
+
+      const firstMatch = problems.findIndex((p, i) => matchesFilter(p, i));
+      if (firstMatch !== -1 && !matchesFilter(problems[currentIndex], currentIndex)) {
+        loadProblem(firstMatch);
+      } else {
+        updateProgressUI();
+      }
+    }
+
+    function renderProblemTabs() {
+      const container = document.getElementById("problem-tabs");
+      container.innerHTML = "";
+
+      problems.forEach((p, i) => {
+        if (!matchesFilter(p, i)) return;
+        const btn = document.createElement("button");
+        btn.className = "problem-item" + (i === currentIndex ? " active" : "");
+
+        const isSolved = Boolean(progress.solved[i]);
+        btn.innerHTML = `<span>${p.num}</span><span class="status-tag ${isSolved ? "done" : "todo"}">${isSolved ? "완료" : "미제출"}</span>`;
+        btn.onclick = () => loadProblem(i);
+        container.appendChild(btn);
+      });
+
+      if (container.children.length === 0) {
+        container.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:8px;">해당 문제가 없습니다.</div>`;
+      }
+    }
+
+    function updateProgressUI() {
+      const solvedCount = Object.values(progress.solved).filter(Boolean).length;
+      const paddedSolved = String(solvedCount).padStart(2, "0");
+      const paddedTotal = String(problems.length).padStart(2, "0");
+      document.getElementById("progress-text").textContent = `✔ 제출 : ${paddedSolved}/${paddedTotal}`;
+      renderProblemTabs();
+    }
+
+    function resetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      progress = { codes: {}, solved: {} };
+      loadProblem(currentIndex);
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timer").textContent = formatTime(secondsLeft);
+    }
+
+    function startTimer() {
+      if (timerId !== null) return;
+      timerId = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft--;
+          updateTimerDisplay();
+        } else {
+          pauseTimer();
+          alert("시험 시간이 종료되었습니다!");
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      secondsLeft = 180 * 60;
+      updateTimerDisplay();
+    }
+
+    function openSummary() {
+      const total = problems.length;
+      const solved = problems.filter((_, i) => progress.solved[i]).length;
+      const rate = Math.round((solved / total) * 100);
+
+      const types = ["1유형", "2유형", "3유형"].map((type) => {
+        const typeTotal = problems.filter((p) => p.type === type).length;
+        const typeSolved = problems.filter((p, i) => p.type === type && progress.solved[i]).length;
+        return `<div class="summary-row"><span>${type}</span><strong>${typeSolved} / ${typeTotal} 완료</strong></div>`;
+      }).join("");
+
+      const elapsed = formatTime(180 * 60 - secondsLeft);
+
+      document.getElementById("summary-content").innerHTML = `
+        <div class="summary-row"><span>전체 정답률</span><strong>${solved} / ${total} (${rate}%)</strong></div>
+        ${types}
+        <div class="summary-row"><span>경과 시간</span><strong>${elapsed}</strong></div>
+      `;
+      document.getElementById("summary-modal").style.display = "flex";
+    }
+
+    function closeSummary() {
+      document.getElementById("summary-modal").style.display = "none";
+    }
+
+    async function ensureProblemFiles(index) {
+      const files = problems[index].files;
+      if (!files || !pyodide) return;
+
+      for (const [filename, content] of Object.entries(files)) {
+        pyodide.globals.set("csv_name", filename);
+        pyodide.globals.set("csv_text", content);
+        await pyodide.runPythonAsync(`
+with open(csv_name, "w", encoding="utf-8") as f:
+    f.write(csv_text)
+        `);
+      }
+    }
+
+    async function initPython() {
+      const statusEl = document.getElementById("py-status");
+      pyodide = await loadPyodide();
+      statusEl.textContent = "패키지 불러오는 중...";
+      await pyodide.loadPackage(["numpy", "pandas", "scikit-learn", "scipy"]);
+      statusEl.textContent = "파이썬 준비 완료";
+      document.getElementById("run-btn").disabled = false;
+    }
+
+    async function runPythonCode() {
+      const code = document.getElementById("code").value;
+      const outputEl = document.getElementById("output");
+      outputEl.textContent = "실행 중...";
+
+      try {
+        await ensureProblemFiles(currentIndex);
+        pyodide.globals.set("user_code", code);
+        const result = await pyodide.runPythonAsync(`
+import sys, io
+_buf = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _buf
+try:
+    exec(user_code, {})
+finally:
+    sys.stdout = _old_stdout
+_buf.getvalue()
+        `);
+        outputEl.textContent = result || "(출력된 내용이 없습니다)";
+      } catch (err) {
+        outputEl.textContent = "오류 발생:\n" + err;
+      }
+    }
+
+    function loadProblem(index) {
+      currentIndex = index;
+      const p = problems[index];
+
+      document.getElementById("problem-title").textContent = p.title;
+      document.getElementById("problem-meta").textContent = `${p.category} · ${p.type}`;
+      document.getElementById("problem-desc").textContent = p.desc;
+      document.getElementById("problem-data-info").innerHTML = p.dataInfo;
+      document.getElementById("file-label").textContent = p.fileLabel;
+      document.getElementById("solution-code").textContent = p.solution;
+
+      const solLink = document.getElementById("solution-lecture-link");
+      solLink.textContent = p.lectureText;
+      solLink.href = LECTURE_CONFIG.url;
+
+      document.getElementById("code").value = progress.codes[index] ?? p.starter;
+      document.getElementById("output").textContent = "실행 결과가 여기에 표시됩니다.";
+      document.getElementById("answer").value = "";
+      document.getElementById("result").textContent = progress.solved[index] ? "이미 정답을 맞힌 문제입니다!" : "";
+      document.getElementById("solution-box").style.display = "none";
+
+      updateProgressUI();
+    }
+
+    function checkAnswer() {
+      const userAnswer = document.getElementById("answer").value.trim();
+      const resultEl = document.getElementById("result");
+      const correctAnswer = problems[currentIndex].answer;
+
+      if (userAnswer === correctAnswer) {
+        resultEl.textContent = "정답입니다!";
+        progress.solved[currentIndex] = true;
+        saveProgress();
+        updateProgressUI();
+      } else {
+        resultEl.textContent = "다시 확인해 보세요.";
+      }
+    }
+
+    function toggleSolution() {
+      const box = document.getElementById("solution-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    const resizer = document.getElementById("resizer");
+    const problemPanel = document.getElementById("problem-panel");
+    const sidebar = document.getElementById("sidebar");
+    let isResizing = false;
+
+    resizer.addEventListener("mousedown", () => {
+      isResizing = true;
+      resizer.classList.add("dragging");
+      document.body.style.userSelect = "none";
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isResizing) return;
+      const sidebarRight = sidebar.getBoundingClientRect().right;
+      const maxWidth = window.innerWidth - sidebarRight - 280;
+      const newWidth = Math.min(Math.max(e.clientX - sidebarRight, 260), maxWidth);
+      problemPanel.style.width = newWidth + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+      if (!isResizing) return;
+      isResizing = false;
+      resizer.classList.remove("dragging");
+      document.body.style.userSelect = "";
+    });
+
+    initLectureLinks();
+    initCategoryOptions();
+    loadProblem(0);
+    initPython();
+  </script>
+</body>
+</html>
