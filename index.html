@@ -936,11 +936,6 @@ _buf.getvalue()
 
       contentEl.innerHTML = "<p>데이터를 불러오는 중...</p>";
       try {
-        if (!statsmodelsLoaded && code.includes("statsmodels")) {
-          outputEl.textContent = "statsmodels 패키지 불러오는 중... (최초 1회)";
-          await pyodide.loadPackage("statsmodels");
-          statsmodelsLoaded = true;
-        }
         await ensureProblemFiles(currentIndex);
         pyodide.globals.set("_preview_label", p.fileLabel);
         const htmlOut = await pyodide.runPythonAsync(`
