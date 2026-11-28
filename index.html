@@ -517,6 +517,7 @@
   <script src="data/basic_type1_01-27.js"></script>
   <script src="data/basic_type1_28-43.js"></script>
   <script src="data/basic_type2_01-05.js"></script>
+  <script src="data/basic_type3_01-18.js"></script>
 
   <script>
     const LECTURE_CONFIG = {
@@ -528,49 +529,14 @@
 
     const STORAGE_KEY = "bigdata_practice_progress_v2";
 
-    // 3유형 파일럿 샘플 (추후 data/basic_type3_01-20.js로 대체)
-    const pilotExtraProblems = [
-      {
-        id: "pilot-t3-01",
-        category: "기본 강의(샘플)",
-        type: "3유형",
-        num: "샘플-03",
-        fileLabel: "p3_weight.csv",
-        title: "[작업형 3유형] 단일표본 t-검정",
-        desc: "DataFrame(df)의 'weight' 컬럼 모평균이 10과 같은지 scipy.stats.ttest_1samp로 검정하고, 유의수준 0.05 기준으로 '채택'과 '기각' 중 결과를 입력하시오.",
-        dataInfo: "- weight: 표본 측정값",
-        files: {
-          "p3_weight.csv": "weight\n10\n12\n9\n11\n13"
-        },
-        starter: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_weight.csv')\n",
-        answer: "채택",
-        solution: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_weight.csv')\nstat, p_val = stats.ttest_1samp(df['weight'], 10)\nprint('p-value:', round(p_val, 4))\nprint('채택' if p_val >= 0.05 else '기각')"
-      },
-      {
-        id: "pilot-t3-02",
-        category: "기본 강의(샘플)",
-        type: "3유형",
-        num: "샘플-04",
-        fileLabel: "p3_study.csv",
-        title: "[작업형 3유형] 피어슨 상관계수",
-        desc: "DataFrame(df)의 'hours' 컬럼과 'score' 컬럼의 피어슨 상관계수를 scipy.stats.pearsonr로 구해 정수로 입력하시오.",
-        dataInfo: "- hours: 학습 시간<br>- score: 시험 점수",
-        files: {
-          "p3_study.csv": "hours,score\n10,12\n20,22\n30,32"
-        },
-        starter: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_study.csv')\n",
-        answer: "1",
-        solution: "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv('p3_study.csv')\nr, p_val = stats.pearsonr(df['hours'], df['score'])\nprint(int(round(r)))"
-      }
-    ];
-
-    const problems = [...(window.PROBLEM_SETS || []), ...pilotExtraProblems];
+    const problems = [...(window.PROBLEM_SETS || [])];
 
     let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"codes":{},"solved":{}}');
     let currentCategory = "전체";
     let currentFilter = "전체";
     let currentIndex = 0;
     let pyodide = null;
+    let statsmodelsLoaded = false;
 
     let secondsLeft = 180 * 60;
     let timerId = null;
@@ -791,6 +757,11 @@ with open(csv_name, "w", encoding="utf-8") as f:
       outputEl.textContent = "실행 중...";
 
       try {
+        if (!statsmodelsLoaded && code.includes("statsmodels")) {
+          outputEl.textContent = "statsmodels 패키지 불러오는 중... (최초 1회)";
+          await pyodide.loadPackage("statsmodels");
+          statsmodelsLoaded = true;
+        }
         await ensureProblemFiles(currentIndex);
         pyodide.globals.set("user_code", code);
         const result = await pyodide.runPythonAsync(`
@@ -901,6 +872,11 @@ _buf.getvalue()
 
       contentEl.innerHTML = "<p>데이터를 불러오는 중...</p>";
       try {
+        if (!statsmodelsLoaded && code.includes("statsmodels")) {
+          outputEl.textContent = "statsmodels 패키지 불러오는 중... (최초 1회)";
+          await pyodide.loadPackage("statsmodels");
+          statsmodelsLoaded = true;
+        }
         await ensureProblemFiles(currentIndex);
         pyodide.globals.set("_preview_label", p.fileLabel);
         const htmlOut = await pyodide.runPythonAsync(`
