@@ -451,6 +451,7 @@
   </script>
   <script src="data/basic_type1_01-27.js"></script>
   <script src="data/basic_type1_28-43.js"></script>
+  <script src="data/basic_type2_01-05.js"></script>
 
   <script>
     const LECTURE_CONFIG = {
@@ -462,34 +463,8 @@
 
     const STORAGE_KEY = "bigdata_practice_progress_v2";
 
-    // 2·3유형 파일럿 샘플 (추후 data/basic_type2.js, data/basic_type3.js로 대체)
+    // 3유형 파일럿 샘플 (추후 data/basic_type3_01-20.js로 대체)
     const pilotExtraProblems = [
-      {
-        id: "pilot-t2-01",
-        category: "기본 강의(샘플)",
-        type: "2유형",
-        num: "샘플-01",
-        fileLabel: "iris_df",
-        title: "[작업형 2유형] 데이터 분할 및 분류 학습",
-        desc: "DataFrame(df)에서 target을 제외한 입력 변수(X)와 target(y)을 test_size=0.2, random_state=42로 분할했을 때 검증용 데이터(X_test)의 행 개수를 구하시오.",
-        dataInfo: "- 붓꽃(Iris) 데이터셋 DataFrame<br>- 입력 변수 4개 + 종속 변수(target)",
-        starter: "import pandas as pd\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\ndf = load_iris(as_frame=True).frame\n",
-        answer: "30",
-        solution: "import pandas as pd\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\n\ndf = load_iris(as_frame=True).frame\nX = df.drop(columns=['target'])\ny = df['target']\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = RandomForestClassifier(random_state=42)\nmodel.fit(X_train, y_train)\nprint('행 개수:', len(X_test))\nprint('정확도:', model.score(X_test, y_test))"
-      },
-      {
-        id: "pilot-t2-02",
-        category: "기본 강의(샘플)",
-        type: "2유형",
-        num: "샘플-02",
-        fileLabel: "cancer_df",
-        title: "[작업형 2유형] 데이터 특성 개수 확인",
-        desc: "유방암 데이터 DataFrame(df)에서 입력 변수 컬럼(특성) 개수를 정수로 구하시오.",
-        dataInfo: "- 유방암(Breast Cancer) 데이터셋 입력 변수 DataFrame",
-        starter: "import pandas as pd\nfrom sklearn.datasets import load_breast_cancer\n\ndf = load_breast_cancer(as_frame=True).data\n",
-        answer: "30",
-        solution: "import pandas as pd\nfrom sklearn.datasets import load_breast_cancer\n\ndf = load_breast_cancer(as_frame=True).data\nprint(df.shape[1])"
-      },
       {
         id: "pilot-t3-01",
         category: "기본 강의(샘플)",
@@ -707,16 +682,32 @@
     }
 
     async function ensureProblemFiles(index) {
-      const files = problems[index].files;
-      if (!files || !pyodide) return;
+      const p = problems[index];
+      if (!pyodide) return;
 
-      for (const [filename, content] of Object.entries(files)) {
-        pyodide.globals.set("csv_name", filename);
-        pyodide.globals.set("csv_text", content);
-        await pyodide.runPythonAsync(`
+      if (p.files) {
+        for (const [filename, content] of Object.entries(p.files)) {
+          let text = content;
+          if (content && typeof content === "object" && content.url) {
+            const res = await fetch(content.url);
+            if (!res.ok) throw new Error(`${filename} 데이터를 불러오지 못했습니다.`);
+            text = await res.text();
+            p.files[filename] = text;
+          }
+          pyodide.globals.set("csv_name", filename);
+          pyodide.globals.set("csv_text", text);
+          await pyodide.runPythonAsync(`
+import os
+if os.path.dirname(csv_name):
+    os.makedirs(os.path.dirname(csv_name), exist_ok=True)
 with open(csv_name, "w", encoding="utf-8") as f:
     f.write(csv_text)
-        `);
+          `);
+        }
+      }
+
+      if (p.setupPy) {
+        await pyodide.runPythonAsync(p.setupPy);
       }
     }
 
