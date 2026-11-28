@@ -450,6 +450,7 @@
     window.PROBLEM_SETS = window.PROBLEM_SETS || [];
   </script>
   <script src="data/basic_type1_01-27.js"></script>
+  <script src="data/basic_type1_28-43.js"></script>
 
   <script>
     const LECTURE_CONFIG = {
@@ -786,7 +787,8 @@ _buf.getvalue()
       const resultEl = document.getElementById("result");
       const correctAnswer = problems[currentIndex].answer;
 
-      if (isAnswerMatch(userAnswer, correctAnswer)) {
+      const candidates = problems[currentIndex].answers || [correctAnswer];
+      if (candidates.some((ans) => isAnswerMatch(userAnswer, ans))) {
         resultEl.textContent = "정답입니다!";
         progress.solved[getProblemKey(currentIndex)] = true;
         saveProgress();
